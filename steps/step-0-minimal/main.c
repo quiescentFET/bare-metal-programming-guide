@@ -1,12 +1,22 @@
+/*
+ * Author: quiescentFET
+ * Date: 12-02-2026
+ */
+
 // Copyright (c) 2022 Cesanta Software Limited
-// All rights reserved
+
 
 int main(void) {
   return 0;
 }
 
 // Startup code
+// Naked resetfunction calls a non-naked reset_init function to avoid Clang ASM error.
 __attribute__((naked, noreturn)) void _reset(void) {
+  asm volatile("bl _reset_init");
+}
+
+__attribute__((noreturn)) void _reset_init(void) {
   // memset .bss to zero, and copy .data section to RAM region
   extern long _sbss, _ebss, _sdata, _edata, _sidata;
   for (long *dst = &_sbss; dst < &_ebss; dst++) *dst = 0;
